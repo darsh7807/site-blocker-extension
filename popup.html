@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Site Focus Blocker</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Focus Blocker</h1>
+      <p>Stay focused, eliminate distractions.</p>
+    </header>
+
+    <div class="add-site-section">
+      <form id="addSiteForm">
+        <input type="text" id="siteInput" placeholder="e.g. facebook.com" required autocomplete="off" />
+        <button type="submit" id="addBtn">Block</button>
+      </form>
+    </div>
+
+    <div class="rules-section">
+      <h2>Currently Blocked</h2>
+      <ul id="rulesList">
+        <!-- Rules will be dynamically injected here -->
+      </ul>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+const DEFAULT_RULES = [
+  {
+    name: "Reddit",
+    domain: "reddit.com",
+    allowPatterns: [
+      "^\\/r\\/[a-zA-Z0-9_]+\\/comments\\/.+"
+    ]
+  },
+  {
+    name: "LinkedIn",
+    domain: "linkedin.com",
+    allowPatterns: [
+      "^\\/in\\/",
+      "^\\/jobs\\/",
+      "^\\/posts\\/",
+      "^\\/pulse\\/"
+    ]
+  },
+  {
+    name: "YouTube Shorts",
+    domain: "youtube.com",
+    blockPatterns: [
+      "^\\/shorts"
+    ]
+  },
+  {
+    name: "X (Twitter)",
+    domain: "x.com",
+    allowPatterns: [
+      "^\\/[a-zA-Z0-9_]+\\/status\\/"
+    ]
+  },
+  {
+    name: "Twitter",
+    domain: "twitter.com",
+    allowPatterns: [
+      "^\\/[a-zA-Z0-9_]+\\/status\\/"
+    ]
+  },
+  {
+    name: "Gmail",
+    domain: "mail.google.com",
+    allowPatterns: [] 
+  }
+];
+
+// Initialize default rules on installation
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    chrome.storage.sync.get(['rules'], (result) => {
+      if (!result.rules) {
+        chrome.storage.sync.set({ rules: DEFAULT_RULES });
+      }
+    });
+  }
+});
+
+async function handleNavigation(details) {
+  // Only intercept main frame navigation (ignore iframes)
+  if (details.frameId !== 0) return;
+
+  try {
+    const urlObj = new URL(details.url);
+    
+    // Ignore internal extension pages and empty URLs
+    if (!urlObj.hostname || urlObj.protocol === 'chrome-extension:') return;
+
+    const { rules } = await chrome.storage.sync.get('rules');
+    const activeRules = rules || DEFAULT_RULES;
+
+    for (const rule of activeRules) {
+      if (urlObj.hostname.endsWith(rule.domain)) {
+        let isAllowed = true;
+        
+        // Note: patterns are stored as strings in storage to survive JSON serialization
+        if (rule.allowPatterns) {
+          isAllowed = rule.allowPatterns.some(patternStr => new RegExp(patternStr).test(urlObj.pathname));
+        } else if (rule.blockPatterns) {
+          isAllowed = !rule.blockPatterns.some(patternStr => new RegExp(patternStr).test(urlObj.pathname));
+        }
+        
+        if (!isAllowed) {
+          const blockedUrl = chrome.runtime.getURL("blocked.html") + 
+            "?url=" + encodeURIComponent(details.url) + 
+            "&site=" + encodeURIComponent(rule.name);
+            
+          chrome.tabs.update(details.tabId, { url: blockedUrl });
+          break; // Stop checking rules once blocked
+        }
+      }
+    }
+  } catch (e) {
+    console.error("Error evaluating URL:", e);
+  }
+}
+
+chrome.webNavigation.onBeforeNavigate.addListener(handleNavigation);
+chrome.webNavigation.onHistoryStateUpdated.addListener(handleNavigation);

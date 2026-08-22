@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Site Focus Blocker",
+  "version": "1.0",
+  "description": "Blocks distracting website feeds while allowing direct links to specific content.",
+  "permissions": [
+    "webNavigation",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Site Focus Blocker",
+    "default_popup": "popup.html"
+  }
+}
