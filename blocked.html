@@ -10,7 +10,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      height: 100vh;
       margin: 0;
       background-color: #f8f9fa;
       color: #343a40;
@@ -22,144 +22,19 @@
       border-radius: 12px;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
       max-width: 500px;
-      width: 100%;
-      margin: 20px;
-    }
-    h1 {
-      font-size: 2rem;
-      margin: 0 0 2rem 0;
-      color: #e03131;
-    }
-    .trivia-section {
-      background: #f1f3f5;
-      padding: 1.5rem;
-      border-radius: 8px;
-      border: 1px solid #dee2e6;
-      margin-top: 1rem;
-    }
-    .trivia-section h3 {
-      margin-top: 0;
-      font-size: 1rem;
-      color: #495057;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    #questionText {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-      color: #212529;
-    }
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 1rem;
-      border: 1px solid #ced4da;
-      border-radius: 6px;
-      box-sizing: border-box;
-      margin-bottom: 1rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    input[type="text"]:focus {
-      border-color: #e03131;
-    }
-    button {
-      width: 100%;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      background-color: #e03131;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-    button:hover {
-      background-color: #c92a2a;
-    }
-    button:active {
-      transform: scale(0.98);
-    }
-    #errorMsg {
-      color: #e03131;
-      font-weight: 600;
-      margin-top: 1rem;
-      display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>You fucking bitch, learn how to control yourself</h1>
-    
-    <div class="trivia-section">
-      <h3>Unlock for 15 minutes</h3>
-      <p id="questionText">Loading question...</p>
-      
-      <form id="triviaForm">
-        <input type="text" id="answerInput" placeholder="Answer..." required autocomplete="off" />
-        <button type="submit">Unlock Site</button>
-      </form>
-      <div id="errorMsg">Incorrect. Keep Googling!</div>
-    </div>
+    <h1 style="font-size: 2rem; margin: 0; color: #e03131;">You fucking bitch, learn how to control yourself</h1>
   </div>
-
   <script>
-    const QUESTIONS = [
-      { q: "What is the 100th prime number?", a: "541" },
-      { q: "Who was the second person to walk on the moon?", a: "Buzz Aldrin" },
-      { q: "What is the capital of Burkina Faso?", a: "Ouagadougou" },
-      { q: "In what year did the Byzantine Empire fall?", a: "1453" },
-      { q: "What is the time complexity of building a binary heap from an array of n elements?", a: "O(n)" },
-      { q: "What is the largest moon in the Solar System?", a: "Ganymede" },
-      { q: "Who is the author of the 1992 cyberpunk novel 'Snow Crash'?", a: "Neal Stephenson" },
-      { q: "What is the rarest naturally occurring element in the Earth's crust?", a: "Astatine" },
-      { q: "How many bones are in the human adult body?", a: "206" },
-      { q: "What is the term for a word that is spelled the same forwards and backwards?", a: "Palindrome" },
-      { q: "What protocol is commonly used by the ping command?", a: "ICMP" },
-      { q: "What is the value of 2 to the power of 12?", a: "4096" }
-    ];
-
     const params = new URLSearchParams(window.location.search);
     const site = params.get('site');
-    const domain = params.get('domain');
-    const originalUrl = params.get('url');
-
     if (site) {
       document.title = `${site} Blocked`;
     }
-
-    // Pick a random question
-    const randomQuestion = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
-    document.getElementById('questionText').textContent = randomQuestion.q;
-
-    document.getElementById('triviaForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const userAnswer = document.getElementById('answerInput').value.trim().toLowerCase();
-      const correctAnswer = randomQuestion.a.toLowerCase();
-
-      if (userAnswer === correctAnswer) {
-        // Correct! Send message to background script to temporarily allow this domain
-        chrome.runtime.sendMessage({ action: 'unlock', domain: domain }, (response) => {
-          if (response && response.success) {
-            // Redirect back to the original URL
-            window.location.replace(originalUrl);
-          }
-        });
-      } else {
-        // Incorrect
-        const errorMsg = document.getElementById('errorMsg');
-        errorMsg.style.display = 'block';
-        // Shake effect
-        const triviaSection = document.querySelector('.trivia-section');
-        triviaSection.style.transform = 'translateX(5px)';
-        setTimeout(() => triviaSection.style.transform = 'translateX(-5px)', 50);
-        setTimeout(() => triviaSection.style.transform = 'translateX(5px)', 100);
-        setTimeout(() => triviaSection.style.transform = 'translateX(0)', 150);
-      }
-    });
   </script>
 </body>
 </html>

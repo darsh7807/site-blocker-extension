@@ -1,10 +1,36 @@
+const QUESTIONS = [
+  { q: "What is the 100th prime number?", a: "541" },
+  { q: "Who was the second person to walk on the moon?", a: "Buzz Aldrin" },
+  { q: "What is the capital of Burkina Faso?", a: "Ouagadougou" },
+  { q: "In what year did the Byzantine Empire fall?", a: "1453" },
+  { q: "What is the time complexity of building a binary heap from an array of n elements?", a: "O(n)" },
+  { q: "What is the largest moon in the Solar System?", a: "Ganymede" },
+  { q: "Who is the author of the 1992 cyberpunk novel 'Snow Crash'?", a: "Neal Stephenson" },
+  { q: "What is the rarest naturally occurring element in the Earth's crust?", a: "Astatine" },
+  { q: "How many bones are in the human adult body?", a: "206" },
+  { q: "What is the term for a word that is spelled the same forwards and backwards?", a: "Palindrome" },
+  { q: "What protocol is commonly used by the ping command?", a: "ICMP" },
+  { q: "What is the value of 2 to the power of 12?", a: "4096" }
+];
+
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('addSiteForm');
   const input = document.getElementById('siteInput');
   const rulesList = document.getElementById('rulesList');
   const searchInput = document.getElementById('searchInput');
 
+  const rulesSection = document.getElementById('rulesSection');
+  const triviaSection = document.getElementById('triviaSection');
+  const triviaDomainText = document.getElementById('triviaDomain');
+  const questionText = document.getElementById('questionText');
+  const triviaForm = document.getElementById('triviaForm');
+  const answerInput = document.getElementById('answerInput');
+  const errorMsg = document.getElementById('errorMsg');
+  const cancelTriviaBtn = document.getElementById('cancelTriviaBtn');
+
   let currentRules = [];
+  let pendingUnlockIndex = -1;
+  let currentTriviaAnswer = "";
 
   // Load existing rules and render
   function loadRules() {
@@ -55,7 +81,18 @@ document.addEventListener('DOMContentLoaded', () => {
       checkbox.className = 'rule-checkbox';
       checkbox.title = 'Enable/Disable';
       checkbox.checked = rule.enabled !== false; // true by default
-      checkbox.onchange = () => toggleRule(originalIndex, checkbox.checked);
+      checkbox.onchange = (e) => {
+        e.preventDefault();
+        
+        // If they are checking it (enabling), do it instantly
+        if (checkbox.checked) {
+          toggleRule(originalIndex, true);
+        } else {
+          // If they are unchecking it (disabling), challenge them
+          checkbox.checked = true; // revert UI instantly
+          startTriviaChallenge(originalIndex, rule.domain);
+        }
+      };
 
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'delete-btn';
@@ -71,6 +108,49 @@ document.addEventListener('DOMContentLoaded', () => {
       rulesList.appendChild(li);
     });
   }
+
+  function startTriviaChallenge(index, domain) {
+    pendingUnlockIndex = index;
+    rulesSection.style.display = 'none';
+    triviaSection.style.display = 'block';
+    
+    triviaDomainText.textContent = `To disable blocking for ${domain}, answer this:`;
+    
+    const randomQuestion = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+    questionText.textContent = randomQuestion.q;
+    currentTriviaAnswer = randomQuestion.a.toLowerCase();
+    
+    answerInput.value = '';
+    errorMsg.style.display = 'none';
+    answerInput.focus();
+  }
+
+  function endTriviaChallenge() {
+    pendingUnlockIndex = -1;
+    triviaSection.style.display = 'none';
+    rulesSection.style.display = 'block';
+  }
+
+  cancelTriviaBtn.onclick = endTriviaChallenge;
+
+  triviaForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const userAnswer = answerInput.value.trim().toLowerCase();
+
+    if (userAnswer === currentTriviaAnswer) {
+      // Correct! Disable the rule permanently
+      toggleRule(pendingUnlockIndex, false);
+      endTriviaChallenge();
+    } else {
+      // Incorrect
+      errorMsg.style.display = 'block';
+      // Shake effect
+      triviaSection.style.transform = 'translateX(5px)';
+      setTimeout(() => triviaSection.style.transform = 'translateX(-5px)', 50);
+      setTimeout(() => triviaSection.style.transform = 'translateX(5px)', 100);
+      setTimeout(() => triviaSection.style.transform = 'translateX(0)', 150);
+    }
+  });
 
   // Search filter
   searchInput.addEventListener('input', (e) => {
@@ -133,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
     currentRules.push(newRule);
     chrome.storage.sync.set({ rules: currentRules }, () => {
       input.value = '';
-      // Reset search and reload
       searchInput.value = '';
       loadRules();
     });

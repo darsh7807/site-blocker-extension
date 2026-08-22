@@ -20,7 +20,7 @@
       </form>
     </div>
 
-    <div class="rules-section">
+    <div class="rules-section" id="rulesSection">
       <div class="rules-header">
         <h2>Currently Blocked</h2>
         <input type="text" id="searchInput" placeholder="Search..." autocomplete="off" />
@@ -28,6 +28,20 @@
       <ul id="rulesList">
         <!-- Rules will be dynamically injected here -->
       </ul>
+    </div>
+
+    <div class="trivia-section" id="triviaSection" style="display: none;">
+      <h2>Challenge Required</h2>
+      <p id="triviaDomain" style="font-size: 0.8rem; color: #a0a0a0; margin-bottom: 12px;"></p>
+      <p id="questionText" style="font-weight: 600; margin-bottom: 16px;">Loading...</p>
+      <form id="triviaForm">
+        <input type="text" id="answerInput" placeholder="Your answer..." required autocomplete="off" />
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="cancelTriviaBtn" style="background: #495057;">Cancel</button>
+          <button type="submit" id="submitTriviaBtn">Disable Block</button>
+        </div>
+      </form>
+      <div id="errorMsg" style="color: #e03131; margin-top: 12px; font-weight: 600; display: none; font-size: 0.9rem; text-align: center;">Incorrect. Keep Googling!</div>
     </div>
   </div>
   
