@@ -44,15 +44,13 @@ const DEFAULT_RULES = [
   }
 ];
 
-// Initialize default rules on installation
-chrome.runtime.onInstalled.addListener((details) => {
-  if (details.reason === 'install') {
-    chrome.storage.sync.get(['rules'], (result) => {
-      if (!result.rules) {
-        chrome.storage.sync.set({ rules: DEFAULT_RULES });
-      }
-    });
-  }
+// Initialize default rules on installation or update if missing
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.sync.get(['rules'], (result) => {
+    if (!result.rules || result.rules.length === 0) {
+      chrome.storage.sync.set({ rules: DEFAULT_RULES });
+    }
+  });
 });
 
 async function handleNavigation(details) {
