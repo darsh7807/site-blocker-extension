@@ -6,6 +6,8 @@
   --accent: #e03131;
   --accent-hover: #c92a2a;
   --border: rgba(255, 255, 255, 0.1);
+  --toggle-on: #40c057;
+  --toggle-bg: #495057;
 }
 
 body {
@@ -13,7 +15,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-main);
-  width: 320px;
+  width: 340px;
   overflow-x: hidden;
 }
 
@@ -85,14 +87,39 @@ header p {
   transform: scale(0.96);
 }
 
+.rules-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
 .rules-section h2 {
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
-  margin: 0 0 12px 0;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
+  margin: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+#searchInput {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  outline: none;
+  width: 120px;
+  transition: border-color 0.2s;
+}
+
+#searchInput:focus {
+  border-color: var(--accent);
 }
 
 #rulesList {
@@ -121,7 +148,11 @@ header p {
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid transparent;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+
+.rule-item.disabled {
+  opacity: 0.6;
 }
 
 .rule-item:hover {
@@ -132,17 +163,37 @@ header p {
 .rule-info {
   display: flex;
   flex-direction: column;
+  flex: 1;
 }
 
 .rule-name {
   font-weight: 600;
   font-size: 0.9rem;
+  transition: text-decoration 0.2s;
+}
+
+.rule-item.disabled .rule-name {
+  text-decoration: line-through;
+  color: var(--text-muted);
 }
 
 .rule-domain {
   font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 2px;
+}
+
+.rule-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rule-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--toggle-on);
 }
 
 .delete-btn {

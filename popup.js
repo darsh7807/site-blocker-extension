@@ -2,27 +2,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('addSiteForm');
   const input = document.getElementById('siteInput');
   const rulesList = document.getElementById('rulesList');
+  const searchInput = document.getElementById('searchInput');
+
+  let currentRules = [];
 
   // Load existing rules and render
   function loadRules() {
     chrome.storage.sync.get('rules', (result) => {
-      const rules = result.rules || [];
-      renderRules(rules);
+      currentRules = result.rules || [];
+      renderRules(currentRules);
     });
   }
 
   // Render the list of rules to the DOM
-  function renderRules(rules) {
+  function renderRules(rulesToRender) {
     rulesList.innerHTML = '';
     
-    if (rules.length === 0) {
-      rulesList.innerHTML = '<li style="text-align:center; color:#a0a0a0; padding: 20px 0;">No sites blocked</li>';
+    if (rulesToRender.length === 0) {
+      rulesList.innerHTML = '<li style="text-align:center; color:#a0a0a0; padding: 20px 0;">No sites found</li>';
       return;
     }
 
-    rules.forEach((rule, index) => {
+    rulesToRender.forEach((rule, index) => {
+      // Find the actual index in the currentRules array for mutations
+      const originalIndex = currentRules.indexOf(rule);
+
       const li = document.createElement('li');
       li.className = 'rule-item';
+      if (rule.enabled === false) {
+        li.classList.add('disabled');
+      }
 
       const infoDiv = document.createElement('div');
       infoDiv.className = 'rule-info';
@@ -38,15 +47,52 @@ document.addEventListener('DOMContentLoaded', () => {
       infoDiv.appendChild(nameSpan);
       infoDiv.appendChild(domainSpan);
 
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'rule-actions';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'rule-checkbox';
+      checkbox.title = 'Enable/Disable';
+      checkbox.checked = rule.enabled !== false; // true by default
+      checkbox.onchange = () => toggleRule(originalIndex, checkbox.checked);
+
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'delete-btn';
       deleteBtn.innerHTML = '&times;';
       deleteBtn.title = 'Remove';
-      deleteBtn.onclick = () => removeRule(index);
+      deleteBtn.onclick = () => removeRule(originalIndex);
+
+      actionsDiv.appendChild(checkbox);
+      actionsDiv.appendChild(deleteBtn);
 
       li.appendChild(infoDiv);
-      li.appendChild(deleteBtn);
+      li.appendChild(actionsDiv);
       rulesList.appendChild(li);
+    });
+  }
+
+  // Search filter
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.trim().toLowerCase();
+    if (!query) {
+      renderRules(currentRules);
+      return;
+    }
+
+    const filtered = currentRules.filter(rule => 
+      rule.name.toLowerCase().includes(query) || 
+      rule.domain.toLowerCase().includes(query)
+    );
+    renderRules(filtered);
+  });
+
+  // Toggle rule enabled state
+  function toggleRule(index, isEnabled) {
+    currentRules[index].enabled = isEnabled;
+    chrome.storage.sync.set({ rules: currentRules }, () => {
+      // Re-render with the current search query filter if active
+      searchInput.dispatchEvent(new Event('input'));
     });
   }
 
@@ -57,52 +103,47 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (!domainValue) return;
 
-    // Basic domain cleanup (e.g. if they enter https://www.facebook.com)
+    // Basic domain cleanup
     let domain = domainValue;
     try {
       if (domain.startsWith('http')) {
         domain = new URL(domain).hostname;
       }
       domain = domain.replace(/^www\./, '');
-    } catch (e) {
-      // Ignore URL parse errors and just use the raw input
+    } catch (err) {
+      // Ignore URL parse errors
     }
 
-    // Name formatting (capitalize first letter)
     const name = domain.split('.')[0];
     const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
 
-    chrome.storage.sync.get('rules', (result) => {
-      const rules = result.rules || [];
-      
-      // Prevent duplicates
-      if (rules.some(r => r.domain === domain)) {
-        input.value = '';
-        return;
-      }
+    // Prevent duplicates
+    if (currentRules.some(r => r.domain === domain)) {
+      input.value = '';
+      return;
+    }
 
-      const newRule = {
-        name: formattedName,
-        domain: domain,
-        allowPatterns: [] // Block everything by default
-      };
+    const newRule = {
+      name: formattedName,
+      domain: domain,
+      enabled: true,
+      allowPatterns: [] // Block everything by default
+    };
 
-      rules.push(newRule);
-      chrome.storage.sync.set({ rules: rules }, () => {
-        input.value = '';
-        loadRules();
-      });
+    currentRules.push(newRule);
+    chrome.storage.sync.set({ rules: currentRules }, () => {
+      input.value = '';
+      // Reset search and reload
+      searchInput.value = '';
+      loadRules();
     });
   });
 
   // Remove a rule
   function removeRule(index) {
-    chrome.storage.sync.get('rules', (result) => {
-      const rules = result.rules || [];
-      rules.splice(index, 1);
-      chrome.storage.sync.set({ rules: rules }, () => {
-        loadRules();
-      });
+    currentRules.splice(index, 1);
+    chrome.storage.sync.set({ rules: currentRules }, () => {
+      searchInput.dispatchEvent(new Event('input')); // Re-render with current filter
     });
   }
 

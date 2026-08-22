@@ -2,6 +2,7 @@ const DEFAULT_RULES = [
   {
     name: "Reddit",
     domain: "reddit.com",
+    enabled: true,
     allowPatterns: [
       "^\\/r\\/[a-zA-Z0-9_]+\\/comments\\/.+"
     ]
@@ -9,6 +10,7 @@ const DEFAULT_RULES = [
   {
     name: "LinkedIn",
     domain: "linkedin.com",
+    enabled: true,
     allowPatterns: [
       "^\\/in\\/",
       "^\\/jobs\\/",
@@ -19,6 +21,7 @@ const DEFAULT_RULES = [
   {
     name: "YouTube Shorts",
     domain: "youtube.com",
+    enabled: true,
     blockPatterns: [
       "^\\/shorts"
     ]
@@ -26,6 +29,7 @@ const DEFAULT_RULES = [
   {
     name: "X (Twitter)",
     domain: "x.com",
+    enabled: true,
     allowPatterns: [
       "^\\/[a-zA-Z0-9_]+\\/status\\/"
     ]
@@ -33,6 +37,7 @@ const DEFAULT_RULES = [
   {
     name: "Twitter",
     domain: "twitter.com",
+    enabled: true,
     allowPatterns: [
       "^\\/[a-zA-Z0-9_]+\\/status\\/"
     ]
@@ -40,6 +45,7 @@ const DEFAULT_RULES = [
   {
     name: "Gmail",
     domain: "mail.google.com",
+    enabled: true,
     allowPatterns: [] 
   }
 ];
@@ -67,6 +73,8 @@ async function handleNavigation(details) {
     const activeRules = rules || DEFAULT_RULES;
 
     for (const rule of activeRules) {
+      if (rule.enabled === false) continue; // Skip disabled rules
+      
       if (urlObj.hostname.endsWith(rule.domain)) {
         let isAllowed = true;
         
