@@ -1,17 +1,4 @@
-const QUESTIONS = [
-  { q: "What is the 100th prime number?", a: "541" },
-  { q: "Who was the second person to walk on the moon?", a: "Buzz Aldrin" },
-  { q: "What is the capital of Burkina Faso?", a: "Ouagadougou" },
-  { q: "In what year did the Byzantine Empire fall?", a: "1453" },
-  { q: "What is the time complexity of building a binary heap from an array of n elements?", a: "O(n)" },
-  { q: "What is the largest moon in the Solar System?", a: "Ganymede" },
-  { q: "Who is the author of the 1992 cyberpunk novel 'Snow Crash'?", a: "Neal Stephenson" },
-  { q: "What is the rarest naturally occurring element in the Earth's crust?", a: "Astatine" },
-  { q: "How many bones are in the human adult body?", a: "206" },
-  { q: "What is the term for a word that is spelled the same forwards and backwards?", a: "Palindrome" },
-  { q: "What protocol is commonly used by the ping command?", a: "ICMP" },
-  { q: "What is the value of 2 to the power of 12?", a: "4096" }
-];
+// Questions are now loaded from questions.js
 
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('addSiteForm');
