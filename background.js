@@ -70,6 +70,19 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+// Memory store for temporarily unlocked domains
+// Format: { "domain.com": expirationTimestampMs }
+let temporaryAllows = {};
+
+// Listen for unlock messages from blocked.html
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'unlock') {
+    // Unlock for 15 minutes
+    temporaryAllows[message.domain] = Date.now() + 15 * 60 * 1000;
+    sendResponse({ success: true });
+  }
+});
+
 async function handleNavigation(details) {
   // Only intercept main frame navigation (ignore iframes)
   if (details.frameId !== 0) return;
@@ -87,6 +100,13 @@ async function handleNavigation(details) {
       if (rule.enabled === false) continue; // Skip disabled rules
       
       if (urlObj.hostname.endsWith(rule.domain)) {
+        
+        // Check if this domain is temporarily unlocked
+        const unlockExpiry = temporaryAllows[rule.domain];
+        if (unlockExpiry && Date.now() < unlockExpiry) {
+          continue; // Domain is unlocked, skip blocking
+        }
+
         let isAllowed = true;
         
         // Note: patterns are stored as strings in storage to survive JSON serialization
@@ -99,7 +119,8 @@ async function handleNavigation(details) {
         if (!isAllowed) {
           const blockedUrl = chrome.runtime.getURL("blocked.html") + 
             "?url=" + encodeURIComponent(details.url) + 
-            "&site=" + encodeURIComponent(rule.name);
+            "&site=" + encodeURIComponent(rule.name) +
+            "&domain=" + encodeURIComponent(rule.domain);
             
           chrome.tabs.update(details.tabId, { url: blockedUrl });
           break; // Stop checking rules once blocked
