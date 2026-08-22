@@ -53,8 +53,19 @@ const DEFAULT_RULES = [
 // Initialize default rules on installation or update if missing
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.sync.get(['rules'], (result) => {
-    if (!result.rules || result.rules.length === 0) {
-      chrome.storage.sync.set({ rules: DEFAULT_RULES });
+    let currentRules = result.rules || [];
+    let updated = false;
+
+    // Ensure all default rules exist in storage
+    DEFAULT_RULES.forEach(defaultRule => {
+      if (!currentRules.some(r => r.domain === defaultRule.domain)) {
+        currentRules.push(defaultRule);
+        updated = true;
+      }
+    });
+
+    if (updated || currentRules.length === 0) {
+      chrome.storage.sync.set({ rules: currentRules });
     }
   });
 });
