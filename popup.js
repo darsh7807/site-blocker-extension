@@ -16,14 +16,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const cancelTriviaBtn = document.getElementById('cancelTriviaBtn');
 
   let currentRules = [];
+  let temporaryAllows = {};
   let pendingUnlockIndex = -1;
   let currentTriviaAnswer = "";
 
   // Load existing rules and render
   function loadRules() {
-    chrome.storage.sync.get('rules', (result) => {
-      currentRules = result.rules || [];
-      renderRules(currentRules);
+    chrome.storage.sync.get('rules', (syncResult) => {
+      chrome.storage.local.get('temporaryAllows', (localResult) => {
+        currentRules = syncResult.rules || [];
+        temporaryAllows = localResult.temporaryAllows || {};
+        renderRules(currentRules);
+      });
     });
   }
 
@@ -67,13 +71,25 @@ document.addEventListener('DOMContentLoaded', () => {
       checkbox.type = 'checkbox';
       checkbox.className = 'rule-checkbox';
       checkbox.title = 'Enable/Disable';
-      checkbox.checked = rule.enabled !== false; // true by default
+      
+      const isTemporarilyAllowed = temporaryAllows[rule.domain] && Date.now() < temporaryAllows[rule.domain];
+      
+      // If the rule is explicitly disabled, or it's temporarily allowed, it shows as unticked.
+      checkbox.checked = rule.enabled !== false && !isTemporarilyAllowed; 
+
       checkbox.onchange = (e) => {
         e.preventDefault();
         
-        // If they are checking it (enabling), do it instantly
+        // If they are checking it (enabling), do it instantly and clear any temp allow
         if (checkbox.checked) {
-          toggleRule(originalIndex, true);
+          if (isTemporarilyAllowed) {
+            delete temporaryAllows[rule.domain];
+            chrome.storage.local.set({ temporaryAllows }, () => {
+              toggleRule(originalIndex, true);
+            });
+          } else {
+            toggleRule(originalIndex, true);
+          }
         } else {
           // If they are unchecking it (disabling), challenge them
           checkbox.checked = true; // revert UI instantly
@@ -125,9 +141,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const userAnswer = answerInput.value.trim().toLowerCase();
 
     if (userAnswer === currentTriviaAnswer) {
-      // Correct! Disable the rule permanently
-      toggleRule(pendingUnlockIndex, false);
-      endTriviaChallenge();
+      // Correct!
+      const duration = parseInt(document.getElementById('unlockDuration').value, 10);
+      
+      if (duration === 0) {
+        // Disable permanently
+        toggleRule(pendingUnlockIndex, false);
+        endTriviaChallenge();
+      } else {
+        // Disable temporarily
+        const domain = currentRules[pendingUnlockIndex].domain;
+        temporaryAllows[domain] = Date.now() + (duration * 60 * 1000);
+        chrome.storage.local.set({ temporaryAllows }, () => {
+          // Keep rule enabled (so it resumes later), but re-render so it shows as unticked
+          searchInput.dispatchEvent(new Event('input'));
+          endTriviaChallenge();
+        });
+      }
     } else {
       // Incorrect
       errorMsg.style.display = 'block';

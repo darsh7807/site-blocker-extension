@@ -80,13 +80,24 @@ async function handleNavigation(details) {
     // Ignore internal extension pages and empty URLs
     if (!urlObj.hostname || urlObj.protocol === 'chrome-extension:') return;
 
-    const { rules } = await chrome.storage.sync.get('rules');
-    const activeRules = rules || DEFAULT_RULES;
+    const storageResult = await Promise.all([
+      chrome.storage.sync.get('rules'),
+      chrome.storage.local.get('temporaryAllows')
+    ]);
+    
+    const activeRules = storageResult[0].rules || DEFAULT_RULES;
+    const temporaryAllows = storageResult[1].temporaryAllows || {};
 
     for (const rule of activeRules) {
       if (rule.enabled === false) continue; // Skip disabled rules
       
       if (urlObj.hostname.endsWith(rule.domain)) {
+        // Check if this domain is temporarily unlocked
+        const unlockExpiry = temporaryAllows[rule.domain];
+        if (unlockExpiry && Date.now() < unlockExpiry) {
+          continue; // Domain is unlocked, skip blocking
+        }
+
         let isAllowed = true;
         
         // Note: patterns are stored as strings in storage to survive JSON serialization

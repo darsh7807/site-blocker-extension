@@ -35,7 +35,13 @@
       <p id="triviaDomain" style="font-size: 0.8rem; color: #a0a0a0; margin-bottom: 12px;"></p>
       <p id="questionText" style="font-weight: 600; margin-bottom: 16px;">Loading...</p>
       <form id="triviaForm">
-        <input type="text" id="answerInput" placeholder="Your answer..." required autocomplete="off" />
+        <select id="unlockDuration" style="width: 100%; padding: 10px; margin-bottom: 12px; background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none;">
+          <option value="5">Unlock for 5 Minutes</option>
+          <option value="15" selected>Unlock for 15 Minutes</option>
+          <option value="60">Unlock for 1 Hour</option>
+          <option value="0">Unlock Permanently</option>
+        </select>
+        <input type="text" id="answerInput" placeholder="Your integer answer..." required autocomplete="off" />
         <div style="display: flex; gap: 8px;">
           <button type="button" id="cancelTriviaBtn" style="background: #495057;">Cancel</button>
           <button type="submit" id="submitTriviaBtn">Disable Block</button>
