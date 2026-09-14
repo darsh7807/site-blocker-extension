@@ -19,6 +19,12 @@ const DEFAULT_RULES = [
     ]
   },
   {
+    name: "YouTube",
+    domain: "youtube.com",
+    enabled: true,
+    allowPatterns: []
+  },
+  {
     name: "YouTube Shorts",
     domain: "youtube.com",
     enabled: true,
@@ -58,7 +64,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
     // Ensure all default rules exist in storage
     DEFAULT_RULES.forEach(defaultRule => {
-      if (!currentRules.some(r => r.domain === defaultRule.domain)) {
+      if (!currentRules.some(r => r.name === defaultRule.name)) {
         currentRules.push(defaultRule);
         updated = true;
       }
